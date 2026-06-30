@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>مزايدة تلزيم إدارة واستثمار لعبة اليانصيب الوطني اللبناني — عرض تقديمي</title>
+<style>
+  :root{
+    --bg:#0b1f2a;
+    --bg2:#0f2c3a;
+    --panel:rgba(255,255,255,.06);
+    --panel-strong:rgba(255,255,255,.1);
+    --line:rgba(255,255,255,.14);
+    --gold:#e9c46a;
+    --gold-2:#f4d58d;
+    --teal:#2a9d8f;
+    --ink:#eaf2f5;
+    --muted:#a9c0c9;
+    --r:18px;
+    --side:230px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    font-family:"Segoe UI","Tahoma","Noto Naskh Arabic",system-ui,sans-serif;
+    background:radial-gradient(1200px 800px at 80% -10%,#15455a 0%,var(--bg2) 45%,var(--bg) 100%);
+    color:var(--ink);
+    overflow:hidden;
+  }
+
+  /* progress */
+  .topbar{position:fixed;top:0;left:0;right:0;height:5px;z-index:55;background:rgba(255,255,255,.07)}
+  .topbar .fill{height:100%;width:0;background:linear-gradient(90deg,var(--gold),var(--teal));transition:width .35s ease}
+
+  /* SIDEBAR */
+  .sidebar{position:fixed;top:0;bottom:0;left:0;width:var(--side);z-index:45;
+    background:linear-gradient(180deg,rgba(7,22,30,.96),rgba(9,28,38,.96));
+    border-right:1px solid var(--line);backdrop-filter:blur(6px);
+    display:flex;flex-direction:column;transform:translateX(0);transition:transform .3s ease}
+  body.sidebar-hidden .sidebar{transform:translateX(-100%)}
+  .side-head{display:flex;align-items:center;justify-content:space-between;gap:8px;
+    padding:14px 14px 12px;border-bottom:1px solid var(--line)}
+  .side-title{font-size:14px;font-weight:700;color:var(--gold-2);letter-spacing:.5px}
+  .side-head .actions{display:flex;gap:8px}
+  .lang-btn{background:linear-gradient(90deg,var(--gold-2),var(--gold));color:#0b1f2a;border:none;
+    font-weight:800;font-size:13px;padding:6px 12px;border-radius:999px;cursor:pointer;transition:.2s}
+  .lang-btn:hover{filter:brightness(1.08)}
+  .collapse-btn{background:var(--panel-strong);border:1px solid var(--line);color:var(--ink);
+    width:30px;height:30px;border-radius:8px;cursor:pointer;font-size:15px;line-height:1}
+  .collapse-btn:hover{background:var(--gold);color:#0b1f2a}
+  .side-list{flex:1;overflow-y:auto;padding:10px;display:flex;flex-direction:column;gap:6px}
+  .side-list::-webkit-scrollbar{width:8px}
+  .side-list::-webkit-scrollbar-thumb{background:rgba(255,255,255,.15);border-radius:8px}
+  .side-item{display:flex;align-items:center;gap:10px;width:100%;text-align:start;
+    background:transparent;border:1px solid transparent;border-radius:10px;
+    padding:9px 10px;color:var(--muted);cursor:pointer;font-family:inherit;font-size:13.5px;transition:.18s}
+  .side-item:hover{background:var(--panel);color:var(--ink);border-color:var(--line)}
+  .side-item.active{background:linear-gradient(90deg,rgba(233,196,106,.2),rgba(42,157,143,.08));
+    color:var(--ink);border-color:var(--gold)}
+  .si-num{flex:0 0 26px;height:26px;display:flex;align-items:center;justify-content:center;
+    background:var(--panel-strong);border-radius:7px;font-size:12px;font-weight:700;color:var(--gold-2)}
+  .side-item.active .si-num{background:var(--gold);color:#0b1f2a}
+  .si-label{line-height:1.4}
+
+  .burger{position:fixed;top:11px;left:12px;z-index:60;display:none;align-items:center;justify-content:center;
+    width:40px;height:40px;border-radius:10px;background:var(--panel-strong);border:1px solid var(--line);
+    color:var(--ink);font-size:18px;cursor:pointer}
+  body.sidebar-hidden .burger{display:flex}
+
+  /* DECK */
+  .deck{position:relative;height:100vh;margin-left:var(--side);width:calc(100vw - var(--side));
+    transition:margin .3s ease,width .3s ease}
+  body.sidebar-hidden .deck{margin-left:0;width:100vw}
+  .slide{
+    position:absolute;inset:0;
+    display:flex;flex-direction:column;justify-content:center;
+    padding:6vh 6vw;
+    opacity:0;visibility:hidden;transform:translateY(28px) scale(.99);
+    transition:opacity .5s ease, transform .5s ease, visibility .5s;
+  }
+  .slide.active{opacity:1;visibility:visible;transform:none}
+  .slide.prev{transform:translateY(-28px) scale(.99)}
+
+  .kicker{display:inline-flex;align-items:center;gap:10px;align-self:flex-start;
+    font-size:14px;font-weight:600;letter-spacing:.5px;color:#0b1f2a;
+    background:linear-gradient(90deg,var(--gold-2),var(--gold));
+    padding:7px 16px;border-radius:999px;margin-bottom:20px}
+  h1{font-size:clamp(26px,3.9vw,54px);line-height:1.25;font-weight:800}
+  h2{font-size:clamp(22px,2.9vw,38px);line-height:1.3;font-weight:800;margin-bottom:6px}
+  .accent{color:var(--gold)}
+  .sub{color:var(--muted);font-size:clamp(15px,1.5vw,20px);margin-top:14px;line-height:1.8;max-width:62ch}
+  .rule{height:4px;width:90px;border-radius:4px;background:linear-gradient(90deg,var(--gold),var(--teal));margin:16px 0 24px}
+
+  .title-wrap{align-items:center;text-align:center}
+  .title-wrap .kicker{align-self:center}
+  .meta-row{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;margin-top:28px}
+  .chip{background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:10px 18px;font-size:14px}
+  .chip b{color:var(--gold)}
+
+  .grid{display:grid;gap:16px;margin-top:8px}
+  .g2{grid-template-columns:repeat(2,1fr)}
+  .g3{grid-template-columns:repeat(3,1fr)}
+  .g4{grid-template-columns:repeat(4,1fr)}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:18px 20px;
+    transition:transform .25s ease,border-color .25s ease,background .25s ease}
+  .card:hover{transform:translateY(-4px);border-color:var(--gold);background:var(--panel-strong)}
+  .card .ic{font-size:22px;margin-bottom:8px}
+  .card h3{font-size:clamp(15px,1.6vw,20px);color:var(--gold-2);margin-bottom:7px}
+  .card p{color:var(--muted);font-size:clamp(13px,1.3vw,16px);line-height:1.7}
+
+  .stat{background:linear-gradient(180deg,rgba(233,196,106,.14),rgba(42,157,143,.06));
+    border:1px solid var(--line);border-radius:var(--r);padding:20px;text-align:center}
+  .stat .num{font-size:clamp(24px,3vw,40px);font-weight:800;color:var(--gold);line-height:1.1}
+  .stat .lbl{color:var(--muted);font-size:clamp(12px,1.25vw,15px);margin-top:8px;line-height:1.6}
+
+  ul.clean{list-style:none;margin-top:8px;display:grid;gap:11px}
+  ul.clean li{position:relative;padding-block:13px;padding-inline-start:48px;padding-inline-end:18px;
+    background:var(--panel);border:1px solid var(--line);border-radius:14px;
+    font-size:clamp(14px,1.45vw,18px);line-height:1.7}
+  ul.clean li::before{content:"";position:absolute;inset-inline-start:18px;top:50%;transform:translateY(-50%);
+    width:13px;height:13px;border-radius:50%;background:linear-gradient(135deg,var(--gold),var(--teal))}
+  ul.clean li b{color:var(--gold-2)}
+
+  table{width:100%;border-collapse:collapse;margin-top:10px;background:var(--panel);border-radius:var(--r);overflow:hidden}
+  th,td{padding:12px 18px;text-align:start;border-bottom:1px solid var(--line);font-size:clamp(13px,1.35vw,17px)}
+  th{background:rgba(233,196,106,.16);color:var(--gold-2);font-weight:700}
+  tr:last-child td{border-bottom:none}
+  td.val{color:var(--gold);font-weight:700;white-space:nowrap}
+  tbody tr:hover{background:rgba(255,255,255,.04)}
+
+  .timeline{position:relative;margin-top:14px;padding-inline-end:26px}
+  .timeline::before{content:"";position:absolute;inset-inline-end:8px;top:6px;bottom:6px;width:3px;
+    background:linear-gradient(180deg,var(--gold),var(--teal))}
+  .tl-item{position:relative;padding-block:11px;padding-inline-end:30px;margin-bottom:4px}
+  .tl-item::before{content:"";position:absolute;inset-inline-end:-1px;top:17px;width:16px;height:16px;border-radius:50%;
+    background:var(--gold);border:3px solid var(--bg2)}
+  .tl-item h3{color:var(--gold-2);font-size:clamp(15px,1.55vw,19px)}
+  .tl-item p{color:var(--muted);font-size:clamp(13px,1.3vw,16px);margin-top:4px;line-height:1.7}
+
+  .note{margin-top:16px;font-size:13px;color:var(--muted);font-style:italic}
+
+  .nav{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);z-index:50;display:flex;gap:10px}
+  .nav button{background:var(--panel-strong);border:1px solid var(--line);color:var(--ink);
+    width:42px;height:42px;border-radius:50%;font-size:18px;cursor:pointer;transition:.2s;font-family:inherit}
+  .nav button:hover{background:var(--gold);color:#0b1f2a;border-color:var(--gold)}
+  .counter{position:fixed;bottom:18px;left:calc(var(--side) + 16px);z-index:50;font-size:13px;color:var(--muted);letter-spacing:1px;transition:left .3s}
+  body.sidebar-hidden .counter{left:20px}
+  .hint{position:fixed;top:14px;right:20px;z-index:50;font-size:12px;color:var(--muted)}
+
+  @media(max-width:900px){
+    .deck{margin-left:0;width:100vw}
+    .counter{left:20px}
+    .g2,.g3,.g4{grid-template-columns:1fr}
+    .slide{padding:8vh 7vw 12vh}
+  }
+</style>
+</head>
+<body>
+<div class="topbar"><div class="fill" id="fill"></div></div>
+<button class="burger" id="burger" aria-label="القائمة">☰</button>
+<div class="hint" data-ar="↔ الأسهم أو النقر للتنقّل" data-en="↔ Arrows or click to navigate">↔ الأسهم أو النقر للتنقّل</div>
+
+<!-- SIDEBAR -->
+<aside class="sidebar" id="sidebar">
+  <div class="side-head">
+    <span class="side-title" data-ar="الشرائح" data-en="Slides">الشرائح</span>
+    <div class="actions">
+      <button class="lang-btn" id="langBtn">EN</button>
+      <button class="collapse-btn" id="collapseBtn" aria-label="إخفاء">«</button>
+    </div>
+  </div>
+  <nav class="side-list" id="sideList"></nav>
+</aside>
+
+<div class="deck" id="deck">
+
+  <!-- 1 -->
+  <section class="slide title-wrap active" data-title-ar="الغلاف" data-title-en="Cover">
+    <span class="kicker" data-ar="الجمهورية اللبنانية · وزارة المالية · مديرية اليانصيب الوطني" data-en="Lebanese Republic · Ministry of Finance · National Lottery Directorate">الجمهورية اللبنانية · وزارة المالية · مديرية اليانصيب الوطني</span>
+    <h1 data-ar="مزايدة تلزيم إدارة واستثمار<br><span class='accent'>لعبة اليانصيب الوطني اللبناني</span>" data-en="Tender for the Management &amp; Investment of<br><span class='accent'>the Lebanese National Lottery</span>">مزايدة تلزيم إدارة واستثمار<br><span class='accent'>لعبة اليانصيب الوطني اللبناني</span></h1>
+    <p class="sub" data-ar="دفتر الشروط الخاص — ملخّص تنفيذي للصفقة وأبرز أحكامها وشروطها." data-en="Special Terms of Reference — an executive summary of the tender and its key terms and conditions.">دفتر الشروط الخاص — ملخّص تنفيذي للصفقة وأبرز أحكامها وشروطها.</p>
+    <div class="meta-row">
+      <span class="chip" data-ar="المرجع: <b>١٩٠٥/م.ع/١</b>" data-en="Reference: <b>1905/M.A/1</b>">المرجع: <b>١٩٠٥/م.ع/١</b></span>
+      <span class="chip" data-ar="التاريخ: <b>١٧ شباط ٢٠٢٦</b>" data-en="Date: <b>17 February 2026</b>">التاريخ: <b>١٧ شباط ٢٠٢٦</b></span>
+      <span class="chip" data-ar="طريقة التلزيم: <b>مزايدة عمومية</b>" data-en="Method: <b>Public Tender</b>">طريقة التلزيم: <b>مزايدة عمومية</b></span>
+      <span class="chip" data-ar="عدد الصفحات: <b>٢٨</b>" data-en="Pages: <b>28</b>">عدد الصفحات: <b>٢٨</b></span>
+    </div>
+  </section>
+
+  <!-- 2 -->
+  <section class="slide" data-title-ar="ملخّص الصفقة" data-title-en="Overview">
+    <span class="kicker" data-ar="ملخّص عن الصفقة" data-en="Tender Summary">ملخّص عن الصفقة</span>
+    <h2 data-ar="البطاقة التعريفية للمزايدة" data-en="Tender Fact Sheet">البطاقة التعريفية للمزايدة</h2>
+    <div class="rule"></div>
+    <table>
+      <tbody>
+        <tr><th data-ar="موضوع الصفقة" data-en="Subject">موضوع الصفقة</th><td data-ar="إدارة واستثمار لعبة اليانصيب الوطني اللبناني لصالح مديرية اليانصيب الوطني" data-en="Management and investment of the Lebanese National Lottery for the National Lottery Directorate">إدارة واستثمار لعبة اليانصيب الوطني اللبناني لصالح مديرية اليانصيب الوطني</td></tr>
+        <tr><th data-ar="الجهة الشارية" data-en="Contracting Authority">الجهة الشارية</th><td data-ar="وزارة المالية — مديرية اليانصيب الوطني (بشارة الخوري - بناية غناجة)" data-en="Ministry of Finance — National Lottery Directorate (Bechara El Khoury - Ghanage Bldg.)">وزارة المالية — مديرية اليانصيب الوطني (بشارة الخوري - بناية غناجة)</td></tr>
+        <tr><th data-ar="نوع التلزيم" data-en="Type">نوع التلزيم</th><td data-ar="خدمات — مزايدة عمومية بطريقة الظرف المختوم" data-en="Services — public tender by sealed envelope">خدمات — مزايدة عمومية بطريقة الظرف المختوم</td></tr>
+        <tr><th data-ar="القيمة التقديرية (سنوياً)" data-en="Estimated value (annual)">القيمة التقديرية (سنوياً)</th><td class="val" data-ar="١٬٧٣٠٬٠٠٠ $" data-en="$1,730,000">١٬٧٣٠٬٠٠٠ $</td></tr>
+        <tr><th data-ar="سعر الافتتاح (حصة الإدارة)" data-en="Opening price (admin share)">سعر الافتتاح (حصة الإدارة)</th><td class="val" data-ar="٢٨٪" data-en="28%">٢٨٪</td></tr>
+        <tr><th data-ar="مدة التنفيذ" data-en="Term">مدة التنفيذ</th><td class="val" data-ar="٧ سنوات" data-en="7 years">٧ سنوات</td></tr>
+        <tr><th data-ar="عملة العقد" data-en="Contract currency">عملة العقد</th><td data-ar="الدولار الأميركي أو ما يعادله بالليرة اللبنانية" data-en="US Dollar or its equivalent in LBP">الدولار الأميركي أو ما يعادله بالليرة اللبنانية</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- 3 -->
+  <section class="slide" data-title-ar="المؤشرات المالية" data-title-en="Key Figures">
+    <span class="kicker" data-ar="بالأرقام" data-en="By the Numbers">بالأرقام</span>
+    <h2 data-ar="المؤشّرات المالية الرئيسية" data-en="Key Financial Indicators">المؤشّرات المالية الرئيسية</h2>
+    <div class="rule"></div>
+    <div class="grid g4">
+      <div class="stat"><div class="num" data-ar="١٬٧٣٠٬٠٠٠ $" data-en="$1,730,000">١٬٧٣٠٬٠٠٠ $</div><div class="lbl" data-ar="القيمة التقديرية للصفقة سنوياً" data-en="Estimated annual value">القيمة التقديرية للصفقة سنوياً</div></div>
+      <div class="stat"><div class="num" data-ar="٢٨٪" data-en="28%">٢٨٪</div><div class="lbl" data-ar="الحد الأدنى لحصة الإدارة (سعر الافتتاح)" data-en="Minimum admin share (opening price)">الحد الأدنى لحصة الإدارة (سعر الافتتاح)</div></div>
+      <div class="stat"><div class="num" data-ar="٤٥٪" data-en="45%">٤٥٪</div><div class="lbl" data-ar="حصة الجوائز من قيمة الاشتراكات" data-en="Prize share of subscriptions">حصة الجوائز من قيمة الاشتراكات</div></div>
+      <div class="stat"><div class="num" data-ar="٧ سنوات" data-en="7 years">٧ سنوات</div><div class="lbl" data-ar="مدة العقد من تاريخ المباشرة" data-en="Contract term from commencement">مدة العقد من تاريخ المباشرة</div></div>
+      <div class="stat"><div class="num" data-ar="٥١٬٩٠٠ $" data-en="$51,900">٥١٬٩٠٠ $</div><div class="lbl" data-ar="ضمان العرض (المؤقّت)" data-en="Bid bond (provisional)">ضمان العرض (المؤقّت)</div></div>
+      <div class="stat"><div class="num" data-ar="١٧٣٬٠٠٠ $" data-en="$173,000">١٧٣٬٠٠٠ $</div><div class="lbl" data-ar="ضمان حسن التنفيذ" data-en="Performance bond">ضمان حسن التنفيذ</div></div>
+      <div class="stat"><div class="num" data-ar="٩٠ يوماً" data-en="90 days">٩٠ يوماً</div><div class="lbl" data-ar="مدة صلاحية العرض" data-en="Offer validity">مدة صلاحية العرض</div></div>
+      <div class="stat"><div class="num" data-ar="١١٨ يوماً" data-en="118 days">١١٨ يوماً</div><div class="lbl" data-ar="مدة صلاحية ضمان العرض" data-en="Bid bond validity">مدة صلاحية ضمان العرض</div></div>
+    </div>
+  </section>
+
+  <!-- 4 -->
+  <section class="slide" data-title-ar="موضوع المزايدة" data-title-en="Subject">
+    <span class="kicker" data-ar="المادة ١ — موضوع المزايدة" data-en="Article 1 — Subject">المادة ١ — موضوع المزايدة</span>
+    <h2 data-ar="ما الذي يجري تلزيمه؟" data-en="What is being tendered?">ما الذي يجري تلزيمه؟</h2>
+    <div class="rule"></div>
+    <ul class="clean">
+      <li data-ar="إدارة واستثمار لعبة اليانصيب الوطني اللبناني مقابل <b>حصة سنوية للإدارة لا تقل عن ٢٨٪</b> من قيمة بدلات الاشتراكات في كل سحب." data-en="Management and investment of the Lebanese National Lottery for an <b>annual admin share of no less than 28%</b> of subscription fees per draw.">إدارة واستثمار لعبة اليانصيب الوطني اللبناني مقابل <b>حصة سنوية للإدارة لا تقل عن ٢٨٪</b> من قيمة بدلات الاشتراكات في كل سحب.</li>
+      <li data-ar="تخصيص <b>ما لا يقل عن ٤٥٪</b> من قيمة الاشتراكات كجوائز للاعبين الرابحين." data-en="Allocating <b>at least 45%</b> of subscription value as prizes to winning players.">تخصيص <b>ما لا يقل عن ٤٥٪</b> من قيمة الاشتراكات كجوائز للاعبين الرابحين.</li>
+      <li data-ar="مدّة المباشرة <b>سبع سنوات</b>، مع إجراء السحب مرة واحدة على الأقل أسبوعياً." data-en="A term of <b>seven years</b>, with at least one draw held weekly.">مدّة المباشرة <b>سبع سنوات</b>، مع إجراء السحب مرة واحدة على الأقل أسبوعياً.</li>
+      <li data-ar="الاكتتاب عبر طرق متعددة: <b>أوراق مطبوعة</b>، <b>آلة وسم</b>، <b>تطبيق/إنترنت</b>، و<b>الرسائل القصيرة SMS</b>." data-en="Subscription via multiple channels: <b>printed tickets</b>, <b>marking machine</b>, <b>app/internet</b>, and <b>SMS</b>.">الاكتتاب عبر طرق متعددة: <b>أوراق مطبوعة</b>، <b>آلة وسم</b>، <b>تطبيق/إنترنت</b>، و<b>الرسائل القصيرة SMS</b>.</li>
+      <li data-ar="يشمل إدارة واستثمار أي لعبة جديدة متفرّعة عن اليانصيب الوطني تصدر بقرار من وزير المالية." data-en="Includes managing any new game derived from the national lottery issued by decision of the Minister of Finance.">يشمل إدارة واستثمار أي لعبة جديدة متفرّعة عن اليانصيب الوطني تصدر بقرار من وزير المالية.</li>
+    </ul>
+  </section>
+
+  <!-- 5 -->
+  <section class="slide" data-title-ar="بنية الدفتر" data-title-en="Structure">
+    <span class="kicker" data-ar="بنية دفتر الشروط" data-en="Document Structure">بنية دفتر الشروط</span>
+    <h2 data-ar="كيف يُنظَّم المستند؟" data-en="How is the document organized?">كيف يُنظَّم المستند؟</h2>
+    <div class="rule"></div>
+    <div class="grid g3">
+      <div class="card"><div class="ic">📑</div><h3 data-ar="القسم الأول" data-en="Part One">القسم الأول</h3><p data-ar="أحكام خاصة بتقديم العروض وإرساء التلزيم (المواد ١–٢٤): الموضوع، الشروط، المؤهلات، المستندات، الأغلفة، فتح وتقييم العروض." data-en="Provisions on submitting offers and awarding the tender (Articles 1–24): subject, conditions, qualifications, documents, envelopes, opening and evaluation.">أحكام خاصة بتقديم العروض وإرساء التلزيم (المواد ١–٢٤): الموضوع، الشروط، المؤهلات، المستندات، الأغلفة، فتح وتقييم العروض.</p></div>
+      <div class="card"><div class="ic">🤝</div><h3 data-ar="القسم الثاني" data-en="Part Two">القسم الثاني</h3><p data-ar="أحكام خاصة بالعقد وتنفيذ الالتزام (المواد ٢٥–٤٨): قبول العرض، قيمة العقد، الواجبات، الرقابة، الغرامات، الفسخ." data-en="Provisions on the contract and execution (Articles 25–48): offer acceptance, contract value, obligations, oversight, penalties, termination.">أحكام خاصة بالعقد وتنفيذ الالتزام (المواد ٢٥–٤٨): قبول العرض، قيمة العقد، الواجبات، الرقابة، الغرامات، الفسخ.</p></div>
+      <div class="card"><div class="ic">🗂️</div><h3 data-ar="الملاحق الثلاثة" data-en="Three Annexes">الملاحق الثلاثة</h3><p data-ar="الملحق ١: تصريح/تعهّد · الملحق ٢: تصريح النزاهة · الملحق ٣: بيان الأسعار (النسبة المئوية لحصة الإدارة)." data-en="Annex 1: declaration/undertaking · Annex 2: integrity declaration · Annex 3: price schedule (admin share percentage).">الملحق ١: تصريح/تعهّد · الملحق ٢: تصريح النزاهة · الملحق ٣: بيان الأسعار (النسبة المئوية لحصة الإدارة).</p></div>
+    </div>
+  </section>
+
+  <!-- 6 -->
+  <section class="slide" data-title-ar="الإطار القانوني" data-title-en="Legal Basis">
+    <span class="kicker" data-ar="المادة ٣ — الإطار القانوني" data-en="Article 3 — Legal Framework">المادة ٣ — الإطار القانوني</span>
+    <h2 data-ar="القوانين والأنظمة الخاضع لها الالتزام" data-en="Governing Laws &amp; Regulations">القوانين والأنظمة الخاضع لها الالتزام</h2>
+    <div class="rule"></div>
+    <ul class="clean">
+      <li data-ar="قانون المحاسبة العمومية." data-en="The Public Accounting Law.">قانون المحاسبة العمومية.</li>
+      <li data-ar="قانون الشراء العام رقم <b>٢٤٤</b> تاريخ ٢٠٢١/٧/٢٩ وتعديلاته." data-en="Public Procurement Law No. <b>244</b> dated 29/7/2021 and its amendments.">قانون الشراء العام رقم <b>٢٤٤</b> تاريخ ٢٠٢١/٧/٢٩ وتعديلاته.</li>
+      <li data-ar="القانون رقم ٦ تاريخ ٢٠٢٠/٣/٥ (قانون موازنة ٢٠٢٠) لا سيما المادة ١٥." data-en="Law No. 6 dated 5/3/2020 (2020 Budget Law), notably Article 15.">القانون رقم ٦ تاريخ ٢٠٢٠/٣/٥ (قانون موازنة ٢٠٢٠) لا سيما المادة ١٥.</li>
+      <li data-ar="المرسوم الاشتراعي رقم <b>١٤٢</b> تاريخ ١٩٥٩/٦/١٢ وتعديلاته (أحكام خاصة بمديرية اليانصيب)." data-en="Legislative Decree No. <b>142</b> dated 12/6/1959 and amendments (provisions specific to the Lottery Directorate).">المرسوم الاشتراعي رقم <b>١٤٢</b> تاريخ ١٩٥٩/٦/١٢ وتعديلاته (أحكام خاصة بمديرية اليانصيب).</li>
+      <li data-ar="المرسوم رقم <b>٩٤٣٤</b> تاريخ ٢٠١٢/١٢/٤ (تنظيم شؤون اليانصيب الوطني والخاص) ودفتر الشروط الخاص." data-en="Decree No. <b>9434</b> dated 4/12/2012 (organizing national and private lottery affairs) and the special terms of reference.">المرسوم رقم <b>٩٤٣٤</b> تاريخ ٢٠١٢/١٢/٤ (تنظيم شؤون اليانصيب الوطني والخاص) ودفتر الشروط الخاص.</li>
+    </ul>
+  </section>
+
+  <!-- 7 -->
+  <section class="slide" data-title-ar="شروط المشاركة" data-title-en="Eligibility">
+    <span class="kicker" data-ar="المادة ٤ (أولاً) — شروط المشاركة" data-en="Article 4 (First) — Participation Conditions">المادة ٤ (أولاً) — شروط المشاركة</span>
+    <h2 data-ar="مَن يحق له الاشتراك؟" data-en="Who may participate?">مَن يحق له الاشتراك؟</h2>
+    <div class="rule"></div>
+    <div class="grid g2">
+      <div class="card"><h3 data-ar="الكيان القانوني" data-en="Legal Entity">الكيان القانوني</h3><p data-ar="شركات أو مؤسسات لبنانية مسجّلة رسمياً، برأسمال <b>لا يقل عن ١٠ مليارات ل.ل.</b>" data-en="Officially registered Lebanese companies or institutions with capital of <b>no less than LBP 10 billion</b>.">شركات أو مؤسسات لبنانية مسجّلة رسمياً، برأسمال <b>لا يقل عن ١٠ مليارات ل.ل.</b></p></div>
+      <div class="card"><h3 data-ar="النزاهة الجزائية" data-en="Criminal Integrity">النزاهة الجزائية</h3><p data-ar="عدم صدور أحكام نهائية بحق مديريها بجرائم تتعلّق بسلوكهم المهني أو بإفساد الشراء العام." data-en="No final convictions against their managers for crimes related to professional conduct or corrupting public procurement.">عدم صدور أحكام نهائية بحق مديريها بجرائم تتعلّق بسلوكهم المهني أو بإفساد الشراء العام.</p></div>
+      <div class="card"><h3 data-ar="السلامة المالية" data-en="Financial Soundness">السلامة المالية</h3><p data-ar="عدم الخضوع للتصفية أو الإفلاس، وعدم الإدانة بجرائم اعتياد الربى وتبييض الأموال." data-en="Not subject to liquidation or bankruptcy, and not convicted of usury or money-laundering crimes.">عدم الخضوع للتصفية أو الإفلاس، وعدم الإدانة بجرائم اعتياد الربى وتبييض الأموال.</p></div>
+      <div class="card"><h3 data-ar="منع تضارب المصالح" data-en="No Conflict of Interest">منع تضارب المصالح</h3><p data-ar="عدم المشاركة في السلطة التقريرية للجهة الشارية أو وجود علاقة مادية مع أعضائها." data-en="No participation in the contracting authority's decision-making and no financial ties to its members.">عدم المشاركة في السلطة التقريرية للجهة الشارية أو وجود علاقة مادية مع أعضائها.</p></div>
+    </div>
+    <p class="note" data-ar="يجوز اشتراك أكثر من شركة/مؤسسة في عرض واحد (تحالف)." data-en="Multiple companies/institutions may join in a single offer (consortium).">يجوز اشتراك أكثر من شركة/مؤسسة في عرض واحد (تحالف).</p>
+  </section>
+
+  <!-- 8 -->
+  <section class="slide" data-title-ar="المؤهلات" data-title-en="Qualifications">
+    <span class="kicker" data-ar="المادة ٤ (ثانياً) — مؤهّلات العارضين" data-en="Article 4 (Second) — Bidder Qualifications">المادة ٤ (ثانياً) — مؤهّلات العارضين</span>
+    <h2 data-ar="الاختصاص والقدرات الفنية" data-en="Expertise &amp; Technical Capacity">الاختصاص والقدرات الفنية</h2>
+    <div class="rule"></div>
+    <div class="grid g2">
+      <div class="card"><div class="ic">🌐</div><h3 data-ar="عضوية WLA" data-en="WLA Membership">عضوية WLA</h3><p data-ar="حيازة عضوية في الاتحاد العالمي لليانصيب (WLA)، أو دعم من مشغّل حائز على هذه العضوية." data-en="Membership in the World Lottery Association (WLA), or support from an operator holding such membership.">حيازة عضوية في الاتحاد العالمي لليانصيب (WLA)، أو دعم من مشغّل حائز على هذه العضوية.</p></div>
+      <div class="card"><div class="ic">🎯</div><h3 data-ar="الخبرة" data-en="Experience">الخبرة</h3><p data-ar="خبرة في إدارة وتشغيل ألعاب اليانصيب داخل لبنان أو خارجه لمدة <b>لا تقل عن ٣ سنوات</b>." data-en="Experience managing and operating lottery games in or outside Lebanon for <b>at least 3 years</b>.">خبرة في إدارة وتشغيل ألعاب اليانصيب داخل لبنان أو خارجه لمدة <b>لا تقل عن ٣ سنوات</b>.</p></div>
+      <div class="card"><div class="ic">💻</div><h3 data-ar="القدرة المعلوماتية" data-en="IT Capability">القدرة المعلوماتية</h3><p data-ar="اختصاص أو شركة لبنانية متخصّصة في المعلوماتية/البرمجيات/الألعاب الإلكترونية منذ ٣ سنوات." data-en="A Lebanese entity specialized in IT/software/electronic games for at least 3 years.">اختصاص أو شركة لبنانية متخصّصة في المعلوماتية/البرمجيات/الألعاب الإلكترونية منذ ٣ سنوات.</p></div>
+      <div class="card"><div class="ic">🚫</div><h3 data-ar="الاستقلالية" data-en="Independence">الاستقلالية</h3><p data-ar="أن يكون العارض والداعم غير قائمَين بإدارة واستثمار ألعاب حظ أخرى تابعة للوزارة/المديرية." data-en="The bidder and its supporter must not already manage other games of chance under the Ministry/Directorate.">أن يكون العارض والداعم غير قائمَين بإدارة واستثمار ألعاب حظ أخرى تابعة للوزارة/المديرية.</p></div>
+    </div>
+  </section>
+
+  <!-- 9 -->
+  <section class="slide" data-title-ar="المستندات المطلوبة" data-title-en="Documents">
+    <span class="kicker" data-ar="المادة ٥ — المستندات المطلوبة" data-en="Article 5 — Required Documents">المادة ٥ — المستندات المطلوبة</span>
+    <h2 data-ar="أبرز المستندات الواجب تقديمها" data-en="Key Documents to Submit">أبرز المستندات الواجب تقديمها</h2>
+    <div class="rule"></div>
+    <div class="grid g2">
+      <ul class="clean">
+        <li data-ar="تصريح / تعهّد بطابع مالي قيمته <b>١٠٬٠٠٠٬٠٠٠ ل.ل.</b>" data-en="Declaration/undertaking with a fiscal stamp of <b>LBP 10,000,000</b>.">تصريح / تعهّد بطابع مالي قيمته <b>١٠٬٠٠٠٬٠٠٠ ل.ل.</b></li>
+        <li data-ar="سجل عدلي للمفوّض بالتوقيع (لا يتعدّى ٣ أشهر)." data-en="Judicial record of the authorized signatory (no older than 3 months).">سجل عدلي للمفوّض بالتوقيع (لا يتعدّى ٣ أشهر).</li>
+        <li data-ar="عقد الشراكة مصدّق لدى الكاتب العدل (عند وجوده)." data-en="Partnership agreement notarized (if applicable).">عقد الشراكة مصدّق لدى الكاتب العدل (عند وجوده).</li>
+        <li data-ar="ضمان العرض باسم المزايدة." data-en="Bid bond in the name of the tender.">ضمان العرض باسم المزايدة.</li>
+        <li data-ar="شهادة عضوية WLA أو كتاب دعم من مشغّل عضو." data-en="WLA membership certificate or a support letter from a member operator.">شهادة عضوية WLA أو كتاب دعم من مشغّل عضو.</li>
+      </ul>
+      <ul class="clean">
+        <li data-ar="شهادة تسجيل لدى مديرية الواردات والضريبة على القيمة المضافة." data-en="Registration certificate with the Revenue Directorate and VAT.">شهادة تسجيل لدى مديرية الواردات والضريبة على القيمة المضافة.</li>
+        <li data-ar="براءة ذمة من <b>الصندوق الوطني للضمان الاجتماعي</b> (٥ موظفين على الأقل)." data-en="Clearance from the <b>National Social Security Fund</b> (at least 5 employees).">براءة ذمة من <b>الصندوق الوطني للضمان الاجتماعي</b> (٥ موظفين على الأقل).</li>
+        <li data-ar="إفادة سجل تجاري شاملة وإفادتا عدم إفلاس وعدم تصفية." data-en="Comprehensive commercial register extract plus non-bankruptcy and non-liquidation certificates.">إفادة سجل تجاري شاملة وإفادتا عدم إفلاس وعدم تصفية.</li>
+        <li data-ar="إفادة انطباق قانون مقاطعة العدو الإسرائيلي." data-en="Certificate of compliance with the Israeli enemy boycott law.">إفادة انطباق قانون مقاطعة العدو الإسرائيلي.</li>
+        <li data-ar="تصريح النزاهة (الملحق ٢) موقّع ومصدّق." data-en="Integrity declaration (Annex 2), signed and certified.">تصريح النزاهة (الملحق ٢) موقّع ومصدّق.</li>
+      </ul>
+    </div>
+    <p class="note" data-ar="يجب أن تكون كافة المستندات أصلية أو مصدّقة، وصلاحيتها لا تزيد عن سنة من تاريخ فتح العروض." data-en="All documents must be original or certified, valid for no more than one year from the offer-opening date.">يجب أن تكون كافة المستندات أصلية أو مصدّقة، وصلاحيتها لا تزيد عن سنة من تاريخ فتح العروض.</p>
+  </section>
+
+  <!-- 10 -->
+  <section class="slide" data-title-ar="الأغلفة الثلاثة" data-title-en="Envelopes">
+    <span class="kicker" data-ar="المادة ٧ — محتويات الأغلفة" data-en="Article 7 — Envelope Contents">المادة ٧ — محتويات الأغلفة</span>
+    <h2 data-ar="نظام الأغلفة الثلاثة" data-en="The Three-Envelope System">نظام الأغلفة الثلاثة</h2>
+    <div class="rule"></div>
+    <div class="grid g3">
+      <div class="card"><div class="ic">①</div><h3 data-ar="الغلاف الأول" data-en="First Envelope">الغلاف الأول</h3><p data-ar="جميع الوثائق والمستندات الإدارية والفنية المحدّدة في المادتين ٥ و٦." data-en="All administrative and technical documents specified in Articles 5 and 6.">جميع الوثائق والمستندات الإدارية والفنية المحدّدة في المادتين ٥ و٦.</p></div>
+      <div class="card"><div class="ic">②</div><h3 data-ar="الغلاف الثاني" data-en="Second Envelope">الغلاف الثاني</h3><p data-ar="بيان الأسعار: النسبة المئوية لحصة الإدارة بالأرقام والأحرف دون أي حك أو شطب." data-en="Price schedule: the admin-share percentage in figures and words, with no erasures.">بيان الأسعار: النسبة المئوية لحصة الإدارة بالأرقام والأحرف دون أي حك أو شطب.</p></div>
+      <div class="card"><div class="ic">③</div><h3 data-ar="الغلاف الثالث (الموحّد)" data-en="Third (Unified) Envelope">الغلاف الثالث (الموحّد)</h3><p data-ar="يوضع فيه الغلافان الأول والثاني معاً، مختوماً ومعنوناً باسم المديرية." data-en="Contains the first and second envelopes together, sealed and addressed to the Directorate.">يوضع فيه الغلافان الأول والثاني معاً، مختوماً ومعنوناً باسم المديرية.</p></div>
+    </div>
+  </section>
+
+  <!-- 11 -->
+  <section class="slide" data-title-ar="بيان الأسعار" data-title-en="Price Offer">
+    <span class="kicker" data-ar="الغلاف الثاني — بيان الأسعار" data-en="Second Envelope — Price Offer">الغلاف الثاني — بيان الأسعار</span>
+    <h2 data-ar="تركيبة العرض المالي" data-en="Structure of the Financial Offer">تركيبة العرض المالي</h2>
+    <div class="rule"></div>
+    <ul class="clean">
+      <li data-ar="النسبة المئوية لحصة الإدارة من قيمة الاشتراكات، بحدّ أدنى <b>٢٨٪</b> ولا تتجاوز الجوائز فيها ٤٥٪." data-en="The admin-share percentage of subscription value, a minimum of <b>28%</b>, with prizes not exceeding 45%.">النسبة المئوية لحصة الإدارة من قيمة الاشتراكات، بحدّ أدنى <b>٢٨٪</b> ولا تتجاوز الجوائز فيها ٤٥٪.</li>
+      <li data-ar="تعهّد بدفع حصة الإدارة السنوية كحدّ أدنى في حال رسا التلزيم على نسبة ٢٨٪ وفق الجدول التالي:" data-en="An undertaking to pay the minimum annual admin share if awarded at 28%, per the table below:">تعهّد بدفع حصة الإدارة السنوية كحدّ أدنى في حال رسا التلزيم على نسبة ٢٨٪ وفق الجدول التالي:</li>
+    </ul>
+    <table>
+      <thead><tr><th data-ar="الفترة" data-en="Period">الفترة</th><th data-ar="الحد الأدنى للحصة السنوية" data-en="Minimum annual share">الحد الأدنى للحصة السنوية</th></tr></thead>
+      <tbody>
+        <tr><td data-ar="السنة الأولى" data-en="Year 1">السنة الأولى</td><td class="val" data-ar="١٬٢١٠٬٠٠٠ $" data-en="$1,210,000">١٬٢١٠٬٠٠٠ $</td></tr>
+        <tr><td data-ar="السنة الثانية" data-en="Year 2">السنة الثانية</td><td class="val" data-ar="١٬٣٩٠٬٠٠٠ $" data-en="$1,390,000">١٬٣٩٠٬٠٠٠ $</td></tr>
+        <tr><td data-ar="السنة الثالثة وما فوق" data-en="Year 3 onward">السنة الثالثة وما فوق</td><td class="val" data-ar="١٬٥٦٠٬٠٠٠ $" data-en="$1,560,000">١٬٥٦٠٬٠٠٠ $</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- 12 -->
+  <section class="slide" data-title-ar="توزيع الجوائز" data-title-en="Prizes">
+    <span class="kicker" data-ar="المادتان ٨ و٩ — توزيع الجوائز" data-en="Articles 8 &amp; 9 — Prize Distribution">المادتان ٨ و٩ — توزيع الجوائز</span>
+    <h2 data-ar="آلية السحب وتوزيع الجوائز" data-en="Draw &amp; Prize Mechanism">آلية السحب وتوزيع الجوائز</h2>
+    <div class="rule"></div>
+    <div class="grid g2">
+      <div class="card"><h3 data-ar="حصة الجوائز" data-en="Prize Share">حصة الجوائز</h3><p data-ar="توزّع الحصة المخصّصة للجوائز <b>٤٥٪</b> من قيمة الاشتراكات الإجمالية بنسبة <b>٤٨٫٨٩٪</b> على التذاكر الرابحة بكامل الأرقام (الجائزة الأولى)." data-en="The <b>45%</b> prize share of total subscriptions is distributed with <b>48.89%</b> going to tickets matching all numbers (first prize).">توزّع الحصة المخصّصة للجوائز <b>٤٥٪</b> من قيمة الاشتراكات الإجمالية بنسبة <b>٤٨٫٨٩٪</b> على التذاكر الرابحة بكامل الأرقام (الجائزة الأولى).</p></div>
+      <div class="card"><h3 data-ar="السحب العلني" data-en="Public Draw">السحب العلني</h3><p data-ar="يجري السحب في جلسة علنية محدّدة المكان والموعد، مباشرة على إحدى المحطات التلفزيونية أو عبر الإنترنت بإشراف لجنة الرقابة." data-en="Draws are held publicly at a set place and time, broadcast live on TV or online under the oversight committee.">يجري السحب في جلسة علنية محدّدة المكان والموعد، مباشرة على إحدى المحطات التلفزيونية أو عبر الإنترنت بإشراف لجنة الرقابة.</p></div>
+      <div class="card"><h3 data-ar="صندوق الاحتياطي العام" data-en="General Reserve Fund">صندوق الاحتياطي العام</h3><p data-ar="يموّل من الفروقات الناتجة عن الجوائز والجوائز الملغاة والساقطة، ويُستخدم لتغطية لياقي الجوائز غير المباعة." data-en="Funded by differences from prizes and cancelled/expired prizes; used to cover the balance of unsold prizes.">يموّل من الفروقات الناتجة عن الجوائز والجوائز الملغاة والساقطة، ويُستخدم لتغطية لياقي الجوائز غير المباعة.</p></div>
+      <div class="card"><h3 data-ar="الجائزة الأولى" data-en="First Prize">الجائزة الأولى</h3><p data-ar="عند عدم وجود رابح تتراكم قيمتها (Jackpot) للسحب التالي، حتى تساوي قيمة الإصدار بالكامل فتُوزّع على الفئات الأدنى." data-en="If there is no winner it accumulates (jackpot) to the next draw, until it equals the full issuance value, then is distributed to lower tiers.">عند عدم وجود رابح تتراكم قيمتها (Jackpot) للسحب التالي، حتى تساوي قيمة الإصدار بالكامل فتُوزّع على الفئات الأدنى.</p></div>
+    </div>
+  </section>
+
+  <!-- 13 -->
+  <section class="slide" data-title-ar="واجبات الملتزم" data-title-en="Obligations">
+    <span class="kicker" data-ar="المادة ٩ — واجبات الملتزم" data-en="Article 9 — Contractor Obligations">المادة ٩ — واجبات الملتزم</span>
+    <h2 data-ar="أبرز التزامات المتعهّد" data-en="Key Contractor Duties">أبرز التزامات المتعهّد</h2>
+    <div class="rule"></div>
+    <div class="grid g2">
+      <ul class="clean">
+        <li data-ar="دفع حصة الإدارة السنوية في مواعيدها." data-en="Pay the annual admin share on schedule.">دفع حصة الإدارة السنوية في مواعيدها.</li>
+        <li data-ar="تغطية لعبة اليانصيب لكامل <b>الأراضي اللبنانية</b>." data-en="Cover the lottery across <b>all Lebanese territory</b>.">تغطية لعبة اليانصيب لكامل <b>الأراضي اللبنانية</b>.</li>
+        <li data-ar="إجراء السحب علناً ونشر النتائج إلكترونياً وورقياً." data-en="Hold draws publicly and publish results online and in print.">إجراء السحب علناً ونشر النتائج إلكترونياً وورقياً.</li>
+        <li data-ar="تجهيز لجنة الرقابة بكل المعدات والبرامج اللازمة." data-en="Equip the oversight committee with all needed hardware and software.">تجهيز لجنة الرقابة بكل المعدات والبرامج اللازمة.</li>
+      </ul>
+      <ul class="clean">
+        <li data-ar="تأمين <b>ربط نظام الخوادم (Server)</b> مع خوادم الوزارة لاطّلاع لجنة الرقابة على البيانات." data-en="Provide <b>server integration</b> with the Ministry's servers for the committee's data access.">تأمين <b>ربط نظام الخوادم (Server)</b> مع خوادم الوزارة لاطّلاع لجنة الرقابة على البيانات.</li>
+        <li data-ar="تسديد حصص الجوائز والأرقام غير الرابحة والملغاة." data-en="Settle prize shares and non-winning/cancelled numbers.">تسديد حصص الجوائز والأرقام غير الرابحة والملغاة.</li>
+        <li data-ar="تقديم دراسة تقديرية مفصّلة خلال ٦ أشهر من رسو التلزيم." data-en="Submit a detailed estimate study within 6 months of award.">تقديم دراسة تقديرية مفصّلة خلال ٦ أشهر من رسو التلزيم.</li>
+        <li data-ar="عدم إخفاء أي معلومات أو أرباح أو حصص تعود للإدارة." data-en="Conceal no information, profits, or shares owed to the administration.">عدم إخفاء أي معلومات أو أرباح أو حصص تعود للإدارة.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 14 -->
+  <section class="slide" data-title-ar="لجنة الرقابة" data-title-en="Oversight">
+    <span class="kicker" data-ar="المادة ٣٥ — لجنة الرقابة" data-en="Article 35 — Oversight Committee">المادة ٣٥ — لجنة الرقابة</span>
+    <h2 data-ar="الرقابة على إدارة واستثمار اللعبة" data-en="Oversight of Game Management">الرقابة على إدارة واستثمار اللعبة</h2>
+    <div class="rule"></div>
+    <div class="grid g3">
+      <div class="card"><div class="ic">👥</div><h3 data-ar="التأليف" data-en="Composition">التأليف</h3><p data-ar="خمسة أعضاء من مديرية المالية العامة ومديرية اليانصيب + عضو سادس متخصّص في المعلوماتية، يرأسها موظف من الفئة الثالثة على الأقل." data-en="Five members from the Finance and Lottery directorates plus a sixth IT specialist, chaired by a grade-3+ official.">خمسة أعضاء من مديرية المالية العامة ومديرية اليانصيب + عضو سادس متخصّص في المعلوماتية، يرأسها موظف من الفئة الثالثة على الأقل.</p></div>
+      <div class="card"><div class="ic">🔍</div><h3 data-ar="الصلاحيات" data-en="Powers">الصلاحيات</h3><p data-ar="رقابة كاملة على أعمال وعمليات وقيود وحسابات وسجلات الملتزم (ورقية وإلكترونية)، مع حرية الدخول والاطّلاع." data-en="Full oversight of the contractor's operations, entries, accounts and records (paper and electronic), with free access.">رقابة كاملة على أعمال وعمليات وقيود وحسابات وسجلات الملتزم (ورقية وإلكترونية)، مع حرية الدخول والاطّلاع.</p></div>
+      <div class="card"><div class="ic">📊</div><h3 data-ar="الكشف السنوي" data-en="Annual Statement">الكشف السنوي</h3><p data-ar="تزويد اللجنة بكشف سنوي للتأكد من صحة حصة الإدارة وعدم انخفاضها عن الحد الأدنى المتفق عليه." data-en="Provide an annual statement verifying the admin share has not fallen below the agreed minimum.">تزويد اللجنة بكشف سنوي للتأكد من صحة حصة الإدارة وعدم انخفاضها عن الحد الأدنى المتفق عليه.</p></div>
+    </div>
+  </section>
+
+  <!-- 15 -->
+  <section class="slide" data-title-ar="الضمانات" data-title-en="Guarantees">
+    <span class="kicker" data-ar="المواد ١٢ · ١٣ · ١٤ — الضمانات" data-en="Articles 12 · 13 · 14 — Guarantees">المواد ١٢ · ١٣ · ١٤ — الضمانات</span>
+    <h2 data-ar="منظومة الضمانات المالية" data-en="Financial Guarantee Framework">منظومة الضمانات المالية</h2>
+    <div class="rule"></div>
+    <div class="grid g3">
+      <div class="stat"><div class="num" data-ar="٥١٬٩٠٠ $" data-en="$51,900">٥١٬٩٠٠ $</div><div class="lbl" data-ar="ضمان العرض — صالح ١١٨ يوماً، يُعاد بعد توقيع العقد" data-en="Bid bond — valid 118 days, returned after signing">ضمان العرض — صالح ١١٨ يوماً، يُعاد بعد توقيع العقد</div></div>
+      <div class="stat"><div class="num" data-ar="١٧٣٬٠٠٠ $" data-en="$173,000">١٧٣٬٠٠٠ $</div><div class="lbl" data-ar="ضمان حسن التنفيذ — يُقدَّم قبل بدء تنفيذ الالتزام بشهر" data-en="Performance bond — submitted one month before execution">ضمان حسن التنفيذ — يُقدَّم قبل بدء تنفيذ الالتزام بشهر</div></div>
+      <div class="stat"><div class="num">Fresh</div><div class="lbl" data-ar="بكفالة نقدية أو مصرفية فريش لصالح مديرية اليانصيب" data-en="By cash or fresh bank guarantee in favor of the Lottery Directorate">بكفالة نقدية أو مصرفية فريش لصالح مديرية اليانصيب</div></div>
+    </div>
+    <p class="note" data-ar="لا يُقبل الاستعاضة عن الضمانات بشيك مصرفي أو بإيصال خزينة عائد لضمان صفقة سابقة." data-en="Guarantees may not be substituted by a bank cheque or a treasury receipt from a previous deal.">لا يُقبل الاستعاضة عن الضمانات بشيك مصرفي أو بإيصال خزينة عائد لضمان صفقة سابقة.</p>
+  </section>
+
+  <!-- 16 -->
+  <section class="slide" data-title-ar="مسار الإرساء" data-title-en="Award Process">
+    <span class="kicker" data-ar="المواد ١٨ · ١٩ · ٢٥ — مسار الإرساء" data-en="Articles 18 · 19 · 25 — Award Path">المواد ١٨ · ١٩ · ٢٥ — مسار الإرساء</span>
+    <h2 data-ar="من فتح العروض إلى توقيع العقد" data-en="From Opening to Signing">من فتح العروض إلى توقيع العقد</h2>
+    <div class="rule"></div>
+    <div class="timeline">
+      <div class="tl-item"><h3 data-ar="فتح العروض" data-en="Opening Offers">فتح العروض</h3><p data-ar="لجنة التلزيم تفتح الأغلفة الموحّدة علناً، ثم الغلاف الأول (الوثائق) فالغلاف الثاني (الأسعار)." data-en="The committee opens unified envelopes publicly, then the first (documents) and second (prices).">لجنة التلزيم تفتح الأغلفة الموحّدة علناً، ثم الغلاف الأول (الوثائق) فالغلاف الثاني (الأسعار).</p></div>
+      <div class="tl-item"><h3 data-ar="تقييم العروض" data-en="Evaluating Offers">تقييم العروض</h3><p data-ar="دراسة الملفات وتحديد العرض الأنسب المقبول شكلاً وإدارياً وفنياً والأفضل سعراً." data-en="Reviewing files to identify the most suitable, compliant, and best-priced offer.">دراسة الملفات وتحديد العرض الأنسب المقبول شكلاً وإدارياً وفنياً والأفضل سعراً.</p></div>
+      <div class="tl-item"><h3 data-ar="إرساء التلزيم" data-en="Awarding">إرساء التلزيم</h3><p data-ar="يُسند التلزيم مؤقتاً لأفضل عرض؛ وعند التساوي يُعتمد قانون الشراء العام (القرعة عند الضرورة)." data-en="The tender is provisionally awarded to the best offer; ties follow the procurement law (lottery draw if needed).">يُسند التلزيم مؤقتاً لأفضل عرض؛ وعند التساوي يُعتمد قانون الشراء العام (القرعة عند الضرورة).</p></div>
+      <div class="tl-item"><h3 data-ar="توقيع العقد" data-en="Signing the Contract">توقيع العقد</h3><p data-ar="إبلاغ الملتزم بوجوب التوقيع خلال ١٥ يوماً، وبدء التنفيذ خلال مهلة أقصاها <b>٩ أشهر</b>." data-en="The contractor is notified to sign within 15 days, with execution starting within a maximum of <b>9 months</b>.">إبلاغ الملتزم بوجوب التوقيع خلال ١٥ يوماً، وبدء التنفيذ خلال مهلة أقصاها <b>٩ أشهر</b>.</p></div>
+    </div>
+  </section>
+
+  <!-- 17 -->
+  <section class="slide" data-title-ar="الغرامات والفسخ" data-title-en="Penalties">
+    <span class="kicker" data-ar="المواد ٤٠ · ٤١ — الغرامات وإنهاء العقد" data-en="Articles 40 · 41 — Penalties &amp; Termination">المواد ٤٠ · ٤١ — الغرامات وإنهاء العقد</span>
+    <h2 data-ar="الغرامات وأسباب انتهاء العقد" data-en="Penalties &amp; Grounds for Termination">الغرامات وأسباب انتهاء العقد</h2>
+    <div class="rule"></div>
+    <div class="grid g2">
+      <div class="card"><div class="ic">⏱️</div><h3 data-ar="غرامة التأخير" data-en="Late Penalty">غرامة التأخير</h3><p data-ar="غرامة نقدية قدرها <b>٠٫٥٪</b> من قيمة العقد عن كل يوم تأخير، على ألّا تزيد عن <b>١٠٪</b> — وعندها يحق فسخ العقد." data-en="A penalty of <b>0.5%</b> of contract value per day of delay, capped at <b>10%</b> — beyond which the contract may be rescinded.">غرامة نقدية قدرها <b>٠٫٥٪</b> من قيمة العقد عن كل يوم تأخير، على ألّا تزيد عن <b>١٠٪</b> — وعندها يحق فسخ العقد.</p></div>
+      <div class="card"><div class="ic">⚠️</div><h3 data-ar="النكول" data-en="Default">النكول</h3><p data-ar="اعتبار الملتزم ناكلاً عند مخالفة شروط التنفيذ، بعد إنذار رسمي ومهلة بين ٥ و١٥ يوماً." data-en="The contractor is deemed in default upon breach, after formal notice and a 5–15 day grace period.">اعتبار الملتزم ناكلاً عند مخالفة شروط التنفيذ، بعد إنذار رسمي ومهلة بين ٥ و١٥ يوماً.</p></div>
+      <div class="card"><div class="ic">🛑</div><h3 data-ar="الإنهاء" data-en="Termination">الإنهاء</h3><p data-ar="ينتهي العقد حكماً عند وفاة الملتزم (شخص طبيعي) أو إفلاسه/تصفيته، أو بسبب القوة القاهرة." data-en="The contract ends automatically on the contractor's death (natural person), bankruptcy/liquidation, or force majeure.">ينتهي العقد حكماً عند وفاة الملتزم (شخص طبيعي) أو إفلاسه/تصفيته، أو بسبب القوة القاهرة.</p></div>
+      <div class="card"><div class="ic">❌</div><h3 data-ar="الفسخ" data-en="Rescission">الفسخ</h3><p data-ar="فسخ حكمي عند ثبوت جرائم فساد أو تواطؤ أو تبييض أموال أو علاقة مع العدو الإسرائيلي." data-en="Automatic rescission upon proven corruption, collusion, money laundering, or dealings with the Israeli enemy.">فسخ حكمي عند ثبوت جرائم فساد أو تواطؤ أو تبييض أموال أو علاقة مع العدو الإسرائيلي.</p></div>
+    </div>
+  </section>
+
+  <!-- 18 -->
+  <section class="slide" data-title-ar="أحكام ختامية" data-title-en="Final Clauses">
+    <span class="kicker" data-ar="المواد ٢٢ · ٢٣ · ٤٦ · ٤٨" data-en="Articles 22 · 23 · 46 · 48">المواد ٢٢ · ٢٣ · ٤٦ · ٤٨</span>
+    <h2 data-ar="أحكام ختامية وحلّ النزاعات" data-en="Final Clauses &amp; Dispute Resolution">أحكام ختامية وحلّ النزاعات</h2>
+    <div class="rule"></div>
+    <ul class="clean">
+      <li data-ar="<b>حظر المفاوضات</b> بين الجهة الشارية/لجنة التلزيم وأي عارض بشأن عرضه." data-en="<b>Negotiations are prohibited</b> between the authority/committee and any bidder regarding the offer."><b>حظر المفاوضات</b> بين الجهة الشارية/لجنة التلزيم وأي عارض بشأن عرضه.</li>
+      <li data-ar="<b>رفع السرية المصرفية</b>: يُعتبر العارض ملتزماً برفعها فور تقديم عرضه عن الحساب المتعلّق بالتلزيم." data-en="<b>Banking secrecy waiver</b>: the bidder waives it for the tender-related account upon submitting the offer."><b>رفع السرية المصرفية</b>: يُعتبر العارض ملتزماً برفعها فور تقديم عرضه عن الحساب المتعلّق بالتلزيم.</li>
+      <li data-ar="<b>الشكوى والاعتراض</b>: يحق لكل ذي صفة الاعتراض وفق الفصل السابع من قانون الشراء العام." data-en="<b>Complaints &amp; appeals</b>: any interested party may object under Chapter 7 of the Procurement Law."><b>الشكوى والاعتراض</b>: يحق لكل ذي صفة الاعتراض وفق الفصل السابع من قانون الشراء العام.</li>
+      <li data-ar="<b>القضاء الصالح</b>: القضاء اللبناني وحده هو المرجع للنظر في كل خلاف ينشأ عن تنفيذ الالتزام." data-en="<b>Competent jurisdiction</b>: Lebanese courts alone hear any dispute arising from execution."><b>القضاء الصالح</b>: القضاء اللبناني وحده هو المرجع للنظر في كل خلاف ينشأ عن تنفيذ الالتزام.</li>
+    </ul>
+  </section>
+
+  <!-- 19 -->
+  <section class="slide title-wrap" data-title-ar="الخلاصة" data-title-en="Summary">
+    <span class="kicker" data-ar="الخلاصة" data-en="Summary">الخلاصة</span>
+    <h1 data-ar="صفقة استراتيجية مدّتها <span class='accent'>٧ سنوات</span>" data-en="A strategic <span class='accent'>7-year</span> tender">صفقة استراتيجية مدّتها <span class='accent'>٧ سنوات</span></h1>
+    <p class="sub" data-ar="تلزيم إدارة واستثمار اليانصيب الوطني مقابل حصة سنوية لا تقل عن ٢٨٪، تحت رقابة لجنة متخصّصة وضمانات مالية وتقنية صارمة." data-en="Awarding management and investment of the national lottery for an annual share of at least 28%, under a specialized committee with strict financial and technical guarantees.">تلزيم إدارة واستثمار اليانصيب الوطني مقابل حصة سنوية لا تقل عن ٢٨٪، تحت رقابة لجنة متخصّصة وضمانات مالية وتقنية صارمة.</p>
+    <div class="meta-row">
+      <span class="chip" data-ar="حصة الإدارة <b>≥ ٢٨٪</b>" data-en="Admin share <b>≥ 28%</b>">حصة الإدارة <b>≥ ٢٨٪</b></span>
+      <span class="chip" data-ar="الجوائز <b>٤٥٪</b>" data-en="Prizes <b>45%</b>">الجوائز <b>٤٥٪</b></span>
+      <span class="chip" data-ar="ضمان التنفيذ <b>١٧٣٬٠٠٠ $</b>" data-en="Performance bond <b>$173,000</b>">ضمان التنفيذ <b>١٧٣٬٠٠٠ $</b></span>
+      <span class="chip" data-ar="القضاء الصالح: <b>اللبناني</b>" data-en="Jurisdiction: <b>Lebanese</b>">القضاء الصالح: <b>اللبناني</b></span>
+    </div>
+    <p class="note" data-ar="مكان تقديم العروض: مديرية اليانصيب الوطني — بشارة الخوري - بناية غناجة، الطابق الثاني · وزير المالية: ياسين جابر." data-en="Submission location: National Lottery Directorate — Bechara El Khoury, Ghanage Bldg., 2nd floor · Minister of Finance: Yassine Jaber.">مكان تقديم العروض: مديرية اليانصيب الوطني — بشارة الخوري - بناية غناجة، الطابق الثاني · وزير المالية: ياسين جابر.</p>
+  </section>
+
+</div>
+
+<div class="nav">
+  <button id="prev" aria-label="السابق">›</button>
+  <button id="next" aria-label="التالي">‹</button>
+</div>
+<div class="counter"><span id="cur">1</span> / <span id="total">19</span></div>
+
+<script>
+  const deck = document.getElementById('deck');
+  const slides = Array.from(deck.querySelectorAll('.slide'));
+  const total = slides.length;
+  const sideList = document.getElementById('sideList');
+  const langBtn = document.getElementById('langBtn');
+  let idx = 0;
+  let lang = 'ar';
+  document.getElementById('total').textContent = total;
+
+  /* build sidebar from slide titles */
+  const items = slides.map((s,i)=>{
+    const b = document.createElement('button');
+    b.className = 'side-item';
+    const num = document.createElement('span');
+    num.className = 'si-num'; num.textContent = i+1;
+    const lab = document.createElement('span');
+    lab.className = 'si-label';
+    lab.setAttribute('data-ar', s.dataset.titleAr);
+    lab.setAttribute('data-en', s.dataset.titleEn);
+    lab.textContent = s.dataset.titleAr;
+    b.append(num, lab);
+    b.addEventListener('click', ()=>show(i));
+    sideList.appendChild(b);
+    return b;
+  });
+
+  function applyLang(l){
+    lang = l;
+    document.documentElement.lang = l;
+    document.documentElement.dir = (l==='ar') ? 'rtl' : 'ltr';
+    document.querySelectorAll('[data-ar]').forEach(el=>{
+      const v = el.getAttribute(l==='ar' ? 'data-ar' : 'data-en');
+      if(v !== null) el.innerHTML = v;
+    });
+    langBtn.textContent = (l==='ar') ? 'EN' : 'ع';
+  }
+  langBtn.addEventListener('click', ()=> applyLang(lang==='ar' ? 'en' : 'ar'));
+
+  function show(n){
+    idx = Math.max(0, Math.min(total-1, n));
+    slides.forEach((s,i)=>{
+      s.classList.remove('active','prev');
+      if(i===idx) s.classList.add('active');
+      else if(i<idx) s.classList.add('prev');
+    });
+    items.forEach((b,i)=> b.classList.toggle('active', i===idx));
+    items[idx].scrollIntoView({block:'nearest'});
+    document.getElementById('cur').textContent = idx+1;
+    document.getElementById('fill').style.width = (idx/(total-1)*100)+'%';
+  }
+  function next(){ show(idx+1); }
+  function prev(){ show(idx-1); }
+
+  document.getElementById('next').addEventListener('click', next);
+  document.getElementById('prev').addEventListener('click', prev);
+
+  /* sidebar collapse / open */
+  document.getElementById('collapseBtn').addEventListener('click', ()=> document.body.classList.add('sidebar-hidden'));
+  document.getElementById('burger').addEventListener('click', ()=> document.body.classList.remove('sidebar-hidden'));
+
+  document.addEventListener('keydown', e=>{
+    if(e.key==='ArrowLeft' || e.key==='PageDown' || e.key===' ') next();
+    else if(e.key==='ArrowRight' || e.key==='PageUp') prev();
+    else if(e.key==='Home') show(0);
+    else if(e.key==='End') show(total-1);
+  });
+
+  deck.addEventListener('click', e=>{
+    if(e.target.closest('.nav')) return;
+    const x = e.clientX, w = window.innerWidth;
+    if(x < w*0.25) prev(); else next();
+  });
+
+  let tx=0;
+  document.addEventListener('touchstart',e=>tx=e.changedTouches[0].clientX,{passive:true});
+  document.addEventListener('touchend',e=>{
+    const dx=e.changedTouches[0].clientX-tx;
+    if(Math.abs(dx)>50){ dx<0 ? next() : prev(); }
+  },{passive:true});
+
+  if(window.innerWidth < 900) document.body.classList.add('sidebar-hidden');
+  applyLang('ar');
+  show(0);
+</script>
+</body>
+</html>
